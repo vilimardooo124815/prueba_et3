@@ -1,0 +1,227 @@
+{
+  "info": {
+    "name": "Bot de Webex 3.3",
+    "description": "Colección de la Actividad 3.3 de CUY6142: Creación de Bots en Webex.\n\n1. Haz clic en el nombre de la colección (no en una carpeta) y abre la pestaña Variables.\n2. Pega en la columna Current value los datos que pide la guía: token_bot y tu_email para la carpeta 1 (Paso 2.7); token_personal y bot_email para la carpeta 2 (Paso 4.1). Guarda con Ctrl+S.\n3. Sigue la guía. La palabra null marca los datos que te toca completar.\n\nLa carpeta 1 usa el token del bot: todo lo que envíes, lo envía el bot. La carpeta 2 usa tu token personal: eres tú quien le escribe al bot. No compartas la colección ni el workspace mientras tenga tus tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "https://webexapis.com/v1",
+      "type": "string"
+    },
+    {
+      "key": "token_bot",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tu_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_personal",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bot_email",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. El bot por dentro (token del bot)",
+      "description": "Postman actúa como el bot: estas solicitudes usan la variable token_bot.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token_bot}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "¿Quién es el bot?",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/people/me",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "people",
+                "me"
+              ]
+            },
+            "description": "Paso 2.8. Pide a Webex los datos de la cuenta dueña del token: debe responder los datos del bot (type: bot y su correo @webex.bot)."
+          }
+        },
+        {
+          "name": "El bot te escribe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/messages",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "messages"
+              ]
+            },
+            "description": "Paso 2.8. El bot te envía un mensaje directo al correo de la variable tu_email. Revisa la respuesta: personEmail es quién envía (el bot) y toPersonEmail es a quién (tú).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toPersonEmail\": \"{{tu_email}}\",\n  \"text\": \"Hola, soy tu bot 👋 ¿Me respondes?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Leer la conversación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/messages/direct?personEmail={{tu_email}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "messages",
+                "direct"
+              ],
+              "query": [
+                {
+                  "key": "personEmail",
+                  "value": "{{tu_email}}"
+                }
+              ]
+            },
+            "description": "Paso 2.8. Así recibe un bot: pide los mensajes de la conversación con tu correo. El primero de items es el más reciente. Anota el roomId de tu mensaje: lo usas en la solicitud siguiente."
+          }
+        },
+        {
+          "name": "Responder en la conversación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/messages",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "messages"
+              ]
+            },
+            "description": "Paso 2.8. Tú decides qué responde el bot. Reemplaza los dos null del Body, entre comillas (texto, tipo de dato string): roomId por el que anotaste en Leer la conversación y text por tu respuesta.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": null,\n  \"text\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Escribirle al bot (token personal)",
+      "description": "Eres tú quien le escribe al bot: estas solicitudes usan la variable token_personal. El programa del bot debe estar corriendo para que responda. En el Paso 4.4 agregas aquí la solicitud Enviar encuesta al bot.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token_personal}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Enviar mensaje al bot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/messages",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "messages"
+              ]
+            },
+            "description": "Paso 4.2. Le envías hola al bot de la variable bot_email. Si el programa del bot está corriendo, responde en la app Webex en unos segundos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toPersonEmail\": \"{{bot_email}}\",\n  \"text\": \"hola\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ver la conversación con el bot",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/messages/direct?personEmail={{bot_email}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "messages",
+                "direct"
+              ],
+              "query": [
+                {
+                  "key": "personEmail",
+                  "value": "{{bot_email}}"
+                }
+              ]
+            },
+            "description": "Paso 4.3. Muestra la conversación con tu bot: tus mensajes y sus respuestas. Distingue quién escribió cada uno por su personEmail."
+          }
+        }
+      ]
+    }
+  ]
+}
